@@ -8,6 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="사직 마실">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NDNR0XV7NZ"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-NDNR0XV7NZ');</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -268,6 +270,7 @@ const stores=[
 ];
 const filters=[['all','전체'],['solo','혼자'],['group','여럿'],['meal','식사'],['late','늦게까지']];
 let cur='all', open=null;
+const track=(n,p)=>{try{if(window.gtag)gtag('event',n,p||{})}catch(e){}};
 const R=6371000,rad=x=>x*Math.PI/180;
 const dist=s=>{const a=Math.sin(rad(s.lat-STADIUM.lat)/2)**2+Math.cos(rad(STADIUM.lat))*Math.cos(rad(s.lat))*Math.sin(rad(s.lng-STADIUM.lng)/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(a))/10)*10};
 stores.forEach(s=>{s.m=dist(s);s.walk='도보 약 '+Math.max(1,Math.ceil(s.m/67))+'분'});
@@ -298,6 +301,7 @@ function openSheet(s){
    <div class="nav"><a class="kakao" href="${kakao(s)}" target="_blank" rel="noopener">카카오맵</a><a class="naver" href="${naver(s)}" target="_blank" rel="noopener">네이버지도</a></div>
    <p class="small">시안의 가게는 가상이므로 사직야구장 주변 예시 위치로 연결됩니다.</p>
    <button class="big" id="toBen">혜택 받기</button>`;
+  track('store_view',{store:s.id});
   document.querySelector('.app').classList.add('open');
   $('sClose').focus();
 }
@@ -316,15 +320,15 @@ function showBen(s){
   $('staffCode').value='';$('staffErr').textContent='';$('ben').classList.add('on');$('bBack').focus();
 }
 function closeBen(){$('ben').classList.remove('on');render();if(!$('tab-mine').hidden)renderMine()}
-$('sBody').addEventListener('click',e=>{if(e.target.id==='toBen'&&open)showBen(open)});
+$('sBody').addEventListener('click',e=>{const a=e.target.closest('.nav a');if(a&&open)track('direction_click',{store:open.id,map:a.classList.contains('kakao')?'kakao':'naver'});if(e.target.id==='toBen'&&open){track('benefit_open',{store:open.id});showBen(open)}});
 $('bBack').addEventListener('click',closeBen);
 $('staffForm').addEventListener('submit',e=>{
   e.preventDefault();
   if($('staffCode').value.trim()!==open.code){$('staffErr').textContent='직원 코드가 맞지 않아요. 다시 확인해 주세요.';$('staffCode').select();return}
   const d=new Date();const v={time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-  mem[usedKey(open)]=v;store.set(usedKey(open),v);showBen(open);
+  mem[usedKey(open)]=v;store.set(usedKey(open),v);track('benefit_redeem',{store:open.id});showBen(open);
 });
-$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const u=getUsed(open)||{};u.vote=b.dataset.v;mem[usedKey(open)]=u;store.set(usedKey(open),u);
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const u=getUsed(open)||{};u.vote=b.dataset.v;track('survey_response',{store:open.id,answer:b.dataset.v});mem[usedKey(open)]=u;store.set(usedKey(open),u);
   $('opts').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('thanks').style.display='block'});
 
 const xy=s=>[(s.lng-STADIUM.lng)*Math.cos(rad(STADIUM.lat))*111320,-(s.lat-STADIUM.lat)*110540];
@@ -352,6 +356,7 @@ function renderMine(){
 function showTab(t){
   ['list','map','mine'].forEach(k=>{$('tab-'+k).hidden=k!==t});
   document.querySelectorAll('.tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  track(t==='map'?'map_view':'tab_view',{tab:t});
   if(t==='map')drawMap(); if(t==='mine')renderMine(); if(t==='list')render();
   window.scrollTo(0,0);
 }

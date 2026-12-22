@@ -171,7 +171,17 @@ a{color:inherit}
 .steps li{display:flex;gap:10px;font-size:15px;align-items:flex-start;line-height:1.5}
 .steps li i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-size:13px;font-weight:800;display:grid;place-items:center;margin-top:1px}
 .done{display:none;text-align:center}
-.used .done{display:block}.used .big{display:none}
+.used .done{display:block}.used .staff{display:none}
+.clock{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:var(--navy);color:#fff;border-radius:10px;padding:7px 14px;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.clock i{width:9px;height:9px;border-radius:50%;background:#ff4d6a;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.clock-note{font-size:12px;color:var(--sub);margin:6px 0 0}
+.staff label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:0 0 6px}
+.staff .row{display:flex;gap:8px}
+.staff input{flex:1;min-height:52px;border:2px solid var(--navy);border-radius:12px;font:inherit;font-size:22px;font-weight:800;letter-spacing:10px;text-align:center;background:#fff;color:var(--navy)}
+.staff .row .big{width:auto;flex:none;padding:0 18px}
+.staff .err{font-size:13px;color:var(--red);font-weight:700;margin:6px 0 0;min-height:18px}
+.staff .hint{font-size:12px;color:var(--sub);margin:2px 0 0}
 .stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font-weight:900;font-size:22px;border-radius:12px;padding:8px 16px;transform:rotate(-4deg);margin:2px 0 6px}
 .done .when{font-size:13px;color:var(--sub);margin:0 0 16px}
 .survey{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left}
@@ -191,9 +201,14 @@ a{color:inherit}
       <div class="c-bot">
         <ul class="steps">
           <li><i>1</i><span>직원에게 <b>이 화면</b>과<br><b>오늘 날짜의 경기 티켓</b>(종이·앱)을<br>함께 보여주세요.</span></li>
-          <li><i>2</i><span>직원이 티켓 날짜를 확인하면<br>아래 버튼을 눌러주세요.</span></li>
+          <li><i>2</i><span>직원이 티켓 날짜를 확인한 뒤<br>직원 코드를 입력하면 사용 완료돼요.</span></li>
         </ul>
-        <button class="big" id="useBtn">직원 확인 완료 · 사용 완료</button>
+        <form class="staff" id="staffForm" autocomplete="off">
+          <label for="staffCode">직원 코드 입력 (직원 전용)</label>
+          <div class="row"><input id="staffCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-describedby="staffErr"><button class="big" id="useBtn" type="submit">사용 완료</button></div>
+          <p class="err" id="staffErr" role="alert"></p>
+          <p class="hint">시안 체험용 직원 코드: 1234</p>
+        </form>
         <div class="done">
           <div class="stamp">사용 완료</div>
           <p class="when" id="bWhen"></p>
@@ -244,12 +259,12 @@ a{color:inherit}
 {
 const STADIUM={lat:35.1940,lng:129.0615};
 const stores=[
- {id:'izakaya',name:'○○ 이자카야',type:'이자카야',tags:['solo','late'],people:'1인 추천',seat:'바 좌석',close:'01시까지',ben:'하이볼 1잔 서비스',lat:35.1952,lng:129.0638},
- {id:'pocha',name:'○○ 포차',type:'실내포차',tags:['group','late'],people:'2~4인 추천',seat:'단체석',close:'02시까지',ben:'안주 1종 10% 할인',lat:35.1927,lng:129.0646},
- {id:'gukbap',name:'○○ 국밥',type:'돼지국밥',tags:['solo','meal','late'],people:'1~2인 추천',seat:'테이블',close:'24시간',ben:'1인 갈비만두 서비스',lat:35.1931,lng:129.0597},
- {id:'chicken',name:'○○ 치킨',type:'치킨 · 맥주',tags:['group','meal'],people:'2~4인 추천',seat:'단체석 · 포장',close:'00시까지',ben:'감자튀김 서비스',lat:35.1958,lng:129.0601},
- {id:'beer',name:'○○ 맥주집',type:'수제맥주',tags:['solo','group','late'],people:'1~3인 추천',seat:'바 · 테이블',close:'01시까지',ben:'첫 잔 2,000원 할인',lat:35.1919,lng:129.0624},
- {id:'bunsik',name:'○○ 분식',type:'분식 · 해장',tags:['solo','meal'],people:'1~2인 추천',seat:'테이블',close:'23시까지',ben:'어묵 1꼬치 서비스',lat:35.1946,lng:129.0589}
+ {id:'izakaya',code:'1234',name:'○○ 이자카야',type:'이자카야',tags:['solo','late'],people:'1인 추천',seat:'바 좌석',close:'01시까지',ben:'하이볼 1잔 서비스',lat:35.1952,lng:129.0638},
+ {id:'pocha',code:'1234',name:'○○ 포차',type:'실내포차',tags:['group','late'],people:'2~4인 추천',seat:'단체석',close:'02시까지',ben:'안주 1종 10% 할인',lat:35.1927,lng:129.0646},
+ {id:'gukbap',code:'1234',name:'○○ 국밥',type:'돼지국밥',tags:['solo','meal','late'],people:'1~2인 추천',seat:'테이블',close:'24시간',ben:'1인 갈비만두 서비스',lat:35.1931,lng:129.0597},
+ {id:'chicken',code:'1234',name:'○○ 치킨',type:'치킨 · 맥주',tags:['group','meal'],people:'2~4인 추천',seat:'단체석 · 포장',close:'00시까지',ben:'감자튀김 서비스',lat:35.1958,lng:129.0601},
+ {id:'beer',code:'1234',name:'○○ 맥주집',type:'수제맥주',tags:['solo','group','late'],people:'1~3인 추천',seat:'바 · 테이블',close:'01시까지',ben:'첫 잔 2,000원 할인',lat:35.1919,lng:129.0624},
+ {id:'bunsik',code:'1234',name:'○○ 분식',type:'분식 · 해장',tags:['solo','meal'],people:'1~2인 추천',seat:'테이블',close:'23시까지',ben:'어묵 1꼬치 서비스',lat:35.1946,lng:129.0589}
 ];
 const filters=[['all','전체'],['solo','혼자'],['group','여럿'],['meal','식사'],['late','늦게까지']];
 let cur='all', open=null;
@@ -298,12 +313,14 @@ function showBen(s){
   $('bWhen').textContent=u?`${u.time} 사용 · 같은 가게 혜택은 하루 한 번`:'';
   $('opts').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',u&&u.vote===b.dataset.v));
   $('thanks').style.display=u&&u.vote?'block':'none';
-  $('ben').classList.add('on');$('bBack').focus();
+  $('staffCode').value='';$('staffErr').textContent='';$('ben').classList.add('on');$('bBack').focus();
 }
 function closeBen(){$('ben').classList.remove('on');render();if(!$('tab-mine').hidden)renderMine()}
 $('sBody').addEventListener('click',e=>{if(e.target.id==='toBen'&&open)showBen(open)});
 $('bBack').addEventListener('click',closeBen);
-$('useBtn').addEventListener('click',()=>{
+$('staffForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if($('staffCode').value.trim()!==open.code){$('staffErr').textContent='직원 코드가 맞지 않아요. 다시 확인해 주세요.';$('staffCode').select();return}
   const d=new Date();const v={time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
   mem[usedKey(open)]=v;store.set(usedKey(open),v);showBen(open);
 });

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-T22KKHXH');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GTM 연습 페이지 · 사직 마실 지도</title>
+<style>
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#F5F0E6;color:#151922}
+  .top{background:#0B2B5C;color:#fff;padding:18px 20px;font-weight:800;font-size:20px}
+  .top b{color:#ff4d6a}
+  main{max-width:460px;margin:0 auto;padding:24px 20px 60px}
+  h1{font-size:22px;margin:0 0 6px}
+  p{color:#5b6270;font-size:14px;line-height:1.6;margin:0 0 22px}
+  .card{background:#fff;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px rgba(11,43,92,.08)}
+  .card h2{font-size:17px;margin:0 0 4px}
+  .card span{font-size:13px;color:#6b7280}
+  .row{display:flex;gap:10px;margin-top:14px}
+  button{flex:1;min-height:48px;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+  #btn-kakao{background:#FEE500;color:#191919}
+  #btn-naver{background:#03C75A;color:#fff}
+  #btn-coupon{width:100%;background:#D00F31;color:#fff;margin-top:6px}
+  .log{font-size:13px;color:#0B2B5C;min-height:20px;margin-top:10px}
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T22KKHXH"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<div class="top">사직 <b>마실</b> 지도 · GTM 연습</div>
+<main>
+  <h1>GTM 연습 페이지</h1>
+  <p>버튼을 누르면 GTM이 클릭을 감지해 GA4로 이벤트를 보냅니다. 코드는 GTM 설치 코드만 들어 있고, 이벤트 설정은 모두 GTM 화면에서 합니다.</p>
+
+  <div class="card">
+    <h2>○○ 포차</h2>
+    <span>실내포차 · 사직야구장에서 도보 약 5분</span>
+    <div class="row">
+      <button id="btn-kakao" data-map="kakao">카카오맵</button>
+      <button id="btn-naver" data-map="naver">네이버지도</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>티켓 혜택</h2>
+    <span>안주 1종 10% 할인</span>
+    <button id="btn-coupon">혜택 받기</button>
+  </div>
+
+  <div class="log" id="log"></div>
+</main>
+<script>
+  // 화면에 눌렀다는 표시만 보여줍니다 (GA4 전송은 GTM이 담당)
+  document.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.getElementById('log').textContent='눌렀어요 → '+b.textContent+' (id: '+b.id+')';
+    });
+  });
+</script>
+</body>
+</html>
